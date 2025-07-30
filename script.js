@@ -30,9 +30,9 @@ function initializeMap() {
 }
 
 function initMap() {
-    // Inicializar mapa centrado en Bucaramanga
+    // Inicializar mapa centrado en Stichting Waterproef
     map = new google.maps.Map(document.getElementById('map'), {
-        center: { lat: 7.1253, lng: -73.1198 }, // Bucaramanga
+        center: { lat: 52.51333223331306, lng: 5.048328917499347 }, // Stichting Waterproef
         zoom: 13,
         styles: [
             {
