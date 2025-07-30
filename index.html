@@ -1,0 +1,86 @@
+<!-- Ordena los puntos según la ruta más eficiente a seguir, cada punto representa latitud y longitud en el mapa.
+Para hacer esto se usa Directions API (Legacy) con el metodo google.maps.DirectionsService() -->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa de Ruta Optimizada</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <div class="controls">
+                <div class="mode-selector">
+                    <div class="mode-btn active" data-mode="origin">
+                        🟢 Inicio
+                    </div>
+                    <div class="mode-btn" data-mode="waypoint">
+                        🔵 Parada
+                    </div>
+                    <div class="mode-btn" data-mode="destination">
+                        🔴 Final
+                    </div>
+                </div>
+
+                <h3>📋 Puntos Agregados</h3>
+                <div class="waypoints-list" id="waypointsList">
+                    <div style="text-align: center; color: #718096; padding: 20px;">
+                        Haz clic en el mapa para agregar puntos
+                    </div>
+                </div>
+
+                <button onclick="calculateOptimizedRoute()" id="calculateBtn" disabled>
+                    🚀 Calcular Ruta Optimizada
+                </button>
+                <button class="clear-btn" onclick="clearAllWaypoints()">
+                    🗑️ Limpiar Todo
+                </button>
+
+                <div id="routeInfo" class="route-info" style="display: none;">
+                    <h4>📊 Información de la Ruta</h4>
+                    <div class="route-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="totalDistance">-</div>
+                            <div class="stat-label">Distancia Total</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="totalDuration">-</div>
+                            <div class="stat-label">Tiempo Total</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="messageContainer"></div>
+            </div>
+
+            <div class="map-container">
+                <div class="map-controls">
+                    <button class="map-control-btn" onclick="fitAllMarkers()">
+                        📍 Ver Todos
+                    </button>
+                    <button class="map-control-btn" onclick="clearRoute()">
+                        🚫 Limpiar Ruta
+                    </button>
+                </div>
+                
+                <div id="map">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f7fafc; color: #718096; font-size: 1.1em; text-align: center; padding: 20px;">
+                        <div>
+                            <div style="font-size: 3em; margin-bottom: 10px;">🗺️</div>
+                            <div>Cargando mapa interactivo...</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <div>Calculando ruta optimizada...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
