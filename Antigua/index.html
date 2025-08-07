@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimizador de Rutas - REST APIs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 250px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        button:disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn {
+            padding: 6px 12px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .mode-btn.active {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+        }
+
+        #mapContainer {
+            min-height: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        #mapContainer img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        #pointsList {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 100px;
+        }
+
+        #pointsList div {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        #pointsList div:last-child {
+            border-bottom: none;
+        }
+
+        #routeDetails {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        #messageContainer {
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+        }
+
+        .info-message {
+            background: #cce7ff;
+            color: #004085;
+            padding: 12px;
+            border: 1px solid #b3d7ff;
+            border-radius: 4px;
+        }
+
+        .coordinates {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coordinates input {
+            width: 100px;
+        }
+
+        .section-title {
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="messageContainer" style="display: none;"></div>
+
+    <div class="container">
+        <h1>🗺️ Optimizador de Rutas - LabWare LIMS</h1>
+        <p>Sistema de optimización de rutas usando Google Maps REST APIs</p>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Agregar Puntos</h2>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('origin')">🟢 Inicio</button>
+            <button class="mode-btn" onclick="setMode('waypoint')">🔵 Parada</button>
+            <button class="mode-btn" onclick="setMode('destination')">🔴 Final</button>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <label>Por Dirección:</label>
+                <input type="text" id="addressInput" placeholder="Ej: Madrid, España">
+                <button class="btn-primary" onclick="addByAddress()">Agregar</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <label>Por Coordenadas:</label>
+                <div class="coordinates">
+                    <input type="text" id="latInput" placeholder="Latitud">
+                    <input type="text" id="lngInput" placeholder="Longitud">
+                </div>
+                <button class="btn-primary" onclick="addByCoordinates()">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Puntos de la Ruta</h2>
+        <div id="pointsList">No hay puntos agregados</div>
+        
+        <div class="controls">
+            <button id="calculateBtn" class="btn-success" onclick="calculateAndShowRoute()" disabled>
+                🚀 Calcular Ruta Optimizada
+            </button>
+            <button class="btn-danger" onclick="clearAllPoints()">🗑️ Limpiar Todo</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Mapa de la Ruta</h2>
+        <div id="mapContainer">
+            <p>Haz clic en "Calcular Ruta" para ver el mapa</p>
+        </div>
+        
+        <div id="routeDetails" style="display: none;"></div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Ejemplos Rápidos</h2>
+        <div class="controls">
+            <button class="btn-secondary" onclick="loadExampleRoute1()">📍 Ejemplo Madrid</button>
+            <button class="btn-secondary" onclick="loadExampleRoute2()">📍 Ejemplo Barcelona</button>
+            <button class="btn-secondary" onclick="loadExampleRoute3()">📍 Ejemplo Coordenadas</button>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // CONFIGURACIÓN - ¡CAMBIAR API KEY!
+        // ========================================
+
+        var GOOGLE_API_KEY = 'AIzaSyD3RWWXEtQZIs8MaqO8v_TUe_gFpyhCqDE';
+
+        // ========================================
+        // FUNCIONES DE LA INTERFAZ
+        // ========================================
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Actualizar botones
+            var buttons = document.querySelectorAll('.mode-btn');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove('active');
+            }
+            
+            // Activar botón actual
+            var modeTexts = { 'origin': '🟢 Inicio', 'waypoint': '🔵 Parada', 'destination': '🔴 Final' };
+            var activeButtons = document.querySelectorAll('.mode-btn');
+            for (var i = 0; i < activeButtons.length; i++) {
+                if (activeButtons[i].textContent === modeTexts[mode]) {
+                    activeButtons[i].classList.add('active');
+                    break;
+                }
+            }
+            
+            showMessage('Modo cambiado a: ' + modeTexts[mode], 'info');
+        }
+
+        function addByAddress() {
+            var addressInput = document.getElementById('addressInput');
+            var address = addressInput.value.trim();
+            
+            if (!address) {
+                showMessage('Por favor ingresa una dirección', 'error');
+                return;
+            }
+            
+            showMessage('Buscando dirección: ' + address, 'info');
+            addPointByAddress(address);
+            addressInput.value = '';
+        }
+
+        function addByCoordinates() {
+            var latInput = document.getElementById('latInput');
+            var lngInput = document.getElementById('lngInput');
+            
+            var lat = parseFloat(latInput.value);
+            var lng = parseFloat(lngInput.value);
+            
+            if (isNaN(lat) || isNaN(lng)) {
+                showMessage('Por favor ingresa coordenadas válidas', 'error');
+                return;
+            }
+            
+            if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                showMessage('Coordenadas fuera de rango válido', 'error');
+                return;
+            }
+            
+            showMessage('Agregando coordenadas: ' + lat + ', ' + lng, 'info');
+            addPointByCoordinates(lat, lng);
+            latInput.value = '';
+            lngInput.value = '';
+        }
+
+        // ========================================
+        // EJEMPLOS PREDEFINIDOS
+        // ========================================
+
+        function loadExampleRoute1() {
+            clearAllPoints();
+            showMessage('Cargando ejemplo de Madrid...', 'info');
+            
+            currentMode = 'origin';
+            addPointByAddress('Puerta del Sol, Madrid');
+            
+            setTimeout(function() {
+                currentMode = 'waypoint';
+                addPointByAddress('Plaza Mayor, Madrid');
+            }, 1000);
+            
+            setTimeout(function() {
+                addPointByAddress('Retiro Park, Madrid');
+            }, 2000);
+            
+            setTimeout(function() {
+                currentMode = 'destination';
+                addPointByAddress('Santiago Bernabéu Stadium, Madrid');
+            }, 3000);
+        }
+
+        function loadExampleRoute2() {
+            clearAllPoints();
+            showMessage('Cargando ejemplo de Barcelona...', 'info');
+            
+            currentMode = 'origin';
+            addPointByAddress('Sagrada Familia, Barcelona');
+            
+            setTimeout(function() {
+                currentMode = 'waypoint';
+                addPointByAddress('Park Güell, Barcelona');
+            }, 1000);
+            
+            setTimeout(function() {
+                addPointByAddress('Las Ramblas, Barcelona');
+            }, 2000);
+            
+            setTimeout(function() {
+                currentMode = 'destination';
+                addPointByAddress('Camp Nou, Barcelona');
+            }, 3000);
+        }
+
+        function loadExampleRoute3() {
+            clearAllPoints();
+            showMessage('Cargando ejemplo con coordenadas...', 'info');
+            
+            currentMode = 'origin';
+            addPointByCoordinates(40.4168, -3.7038); // Madrid
+            
+            setTimeout(function() {
+                currentMode = 'waypoint';
+                addPointByCoordinates(40.4200, -3.7000); // Cerca de Madrid
+            }, 1000);
+            
+            setTimeout(function() {
+                currentMode = 'destination';
+                addPointByCoordinates(40.4100, -3.6900); // Cerca de Madrid
+            }, 2000);
+        }
+
+        // ========================================
+        // INICIALIZACIÓN
+        // ========================================
+
+        // Cargar el código principal de Google Maps REST APIs aquí
+        // (El código del artifact anterior debe ir aquí)
+        
+    </script>
+
+    <!-- Incluir aquí el JavaScript del artifact anterior -->
+    <script src="script.js"></script>
+
+</body>
+</html>
